@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import select
 
 from core.queueing import submit, result
@@ -19,4 +21,6 @@ def scan_gel(conn, user, data):
 def recheck_curve(conn, user, data):
     x=get(conn,gel_curves,data.curve,lock=True)
     need(get(conn,gel_reels,x['reel'])['eligible'],'胶片状态不允许签认')
-    return update(conn,gel_curves,data.curve,rechecked=True)
+    if x['rechecked']:
+        return x
+    return update(conn,gel_curves,data.curve,rechecked=True,signed_at=datetime.now(timezone.utc))

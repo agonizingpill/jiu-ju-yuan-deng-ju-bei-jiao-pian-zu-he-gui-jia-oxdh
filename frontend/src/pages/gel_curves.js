@@ -81,6 +81,38 @@
         "reviewer"
       ],
       "success": "已写入"
+    },
+    {
+      "name": "open_blind_test",
+      "label": "开留验盲测",
+      "path": "/blind_tests/open",
+      "fields": [
+        {
+          "name": "code",
+          "label": "盲测单号",
+          "kind": "text",
+          "initial": "BT-01"
+        },
+        {
+          "name": "reels",
+          "label": "留验卷",
+          "kind": "json",
+          "initial": [
+            "REEL-H"
+          ]
+        },
+        {
+          "name": "error_limit",
+          "label": "误差上限",
+          "kind": "float",
+          "initial": 0.05
+        }
+      ],
+      "help": "锁定当前已复测读数作训练，留验卷整卷不参与拟合。",
+      "roles": [
+        "reviewer"
+      ],
+      "success": "已开单"
     }
   ]
 };

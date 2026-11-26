@@ -12,7 +12,7 @@ def decompose_gel(conn, user, data):
     target=get(conn,gel_curves,data.curve)
     history=[x['bands'] for x in scan(conn,gel_curves) if x['rechecked'] and x['code']!=data.curve]
     need(target['rechecked'] and len(history)>=12,'目标或历史复测不足')
-    return submit(user,{'target':target,'history':history})
+    return submit(user,{'target':{'code':target['code'],'bands':target['bands']},'history':history})
 
 
 def save_components(conn, user, data):

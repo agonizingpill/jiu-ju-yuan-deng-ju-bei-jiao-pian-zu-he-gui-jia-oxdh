@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, CheckConstraint, Column, Float, ForeignKey, Integer, JSON, String, Table
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Table
 
 from core.db import metadata
 
@@ -8,4 +8,5 @@ gel_curves = Table('gel_curves', metadata,
     Column('reel', String(160), ForeignKey('gel_reels.code'), nullable=False),
     Column('bands', JSON, nullable=False),
     Column('rechecked', Boolean, nullable=False),
+    Column('signed_at', DateTime, nullable=True),
 )

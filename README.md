@@ -9,6 +9,7 @@
 - 色片卷与批龄 `gel_reels`，字段为 `family`（介质）、`aged`（老化标志）、`eligible`（可上光台）。模型约束位于 `backend/domain/gel_reels_model.py`，规则位于 `gel_reels_service.py`。
 - 可见波段扫描 `gel_curves`，字段为 `reel`（胶片卷）、`bands`（四波段透过率）、`rechecked`（已复测）。模型约束位于 `backend/domain/gel_curves_model.py`，规则位于 `gel_curves_service.py`。
 - 成分谱签条 `color_profiles`，字段为 `curve`（色片曲线）、`weights`（非负成分谱）、`dominant`（主成分编号）、`error_value`（重构均误）、`token`（计算凭据）。模型约束位于 `backend/domain/color_profiles_model.py`，规则位于 `color_profiles_service.py`。
+- 留验盲测单 `blind_tests`，字段为 `reels`（留验卷）、`error_limit`（误差上限）、`training`（开单锁定的训练读数）、`baseline`（开单时已签认曲线）、`samples`（验收样）、`token`（计算凭据）、`verdict`（判定结论）、`status`（状态）。模型约束位于 `backend/domain/blind_tests_model.py`，规则位于 `blind_tests_service.py`。
 - 色片收纳盒 `filter_boxes`，字段为 `kind`（介质）、`aged`（收纳批龄）、`space`（空位）、`contents`（归架签条）。模型约束位于 `backend/domain/filter_boxes_model.py`，规则位于 `filter_boxes_service.py`。
 
 团队为模拟的5 人舞台器材库，负责将备用透光片归入片盒。
@@ -51,11 +52,14 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 业务任务 | FastAPI 路由 | 页面 |
 |---|---|---|
 | 色片卷与批龄 | `/gel_reels` /gel_reels/open-light-table | `frontend/src/pages/gel_reels.js` |
-| 可见波段扫描 | `/gel_curves` /gel_curves/scan-gel，/gel_curves/recheck-curve | `frontend/src/pages/gel_curves.js` |
+| 可见波段扫描 | `/gel_curves` /gel_curves/scan-gel，/gel_curves/recheck-curve，/blind_tests/open | `frontend/src/pages/gel_curves.js` |
+| 留验盲测 | `/blind_tests` /blind_tests/evaluate，/blind_tests/record-verdict | `frontend/src/pages/blind_tests.js` |
 | 成分谱签条 | `/color_profiles` /color_profiles/decompose-gel，/color_profiles/save-components | `frontend/src/pages/color_profiles.js` |
 | 色片收纳盒 | `/filter_boxes` /filter_boxes/store-profile，/filter_boxes/pull-profile | `frontend/src/pages/filter_boxes.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 NMF。将非负透过率矩阵做两成分 NMF，报告系数和重构绝对均误。
+
+复核员在可见波段扫描页开留验盲测，选留验卷和误差上限：开单锁定当时已复测的训练读数，留验卷整卷不参与拟合；扫描复测照常，每个留验卷取开单后最早签认的一笔作验收样（开单与复测同时提交时按入账先后收样）；收齐后提交判定，按最差一卷的重构均误与误差上限比较得出通过与否。判定走计算队列，中断后可凭原凭据恢复，重试不换样也不重复出结论。
 
 透过率数据为模拟，片盒记录无外部器材系统联动。
 
